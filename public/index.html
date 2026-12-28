@@ -185,6 +185,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 #title .b{display:flex;gap:10px;flex-wrap:wrap}
 #title button{height:56px;padding:0 34px;border-radius:28px;background:var(--lamp);color:#1b1206;font-weight:700;font-size:19px}
 #title button.s{background:rgba(255,255,255,.14);color:var(--ink)}
+.lang{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-end:16px;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;padding:11px 18px;border-radius:22px;background:rgba(10,13,18,.62)}
 #title small{color:var(--dim);font-size:14px;margin-top:16px}
 </style>
 <div id="title">
@@ -193,6 +194,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
   <div id="sum" hidden></div>
   <div class="b"><button id="start" disabled>טוען את הרחוב</button><button id="fresh" class="s" hidden>מההתחלה</button><button id="chs" class="s t" hidden>בחירת פרק</button><button id="ch2" class="s" hidden>ישר למחתרת</button><button id="ch3" class="s" hidden>חלק 2: הבוקר</button><button id="ch4" class="s" hidden>חלק 3: המגדל</button></div>
   <small>מומלץ עם אוזניות. המשחק נשמר בדפדפן הזה. הטעינה הראשונה כבדה, עדיף Wi-Fi.</small>
+  <a class="lang" href="https://haktovet.pages.dev/en/" lang="en">Play in English</a>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
