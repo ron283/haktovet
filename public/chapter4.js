@@ -11,8 +11,8 @@ export const GOALS4 = {
   36: 'לגלות מאחורי איזו דלת נמצא אבא',
   37: 'לדבר עם אבא',
   38: 'להוריד את המתג',
-  39: 'להוציא לקול את החוזה מהידיים',
-  40: 'קווי הגובה, על הקיר',
+  39: 'לעצור את הדחפור',
+  40: 'ללכת אל הדלת',
 };
 // ארבעה דברים שאבא שינה בהעתק של הבית. לפי הסדר יוצא הקוד
 const DIFF = [['d1', 'סלון', 'ארבע תמונות'], ['d2', 'מטבח', 'השעון עצר על 7'], ['d3', 'החדר שלנו', 'שני קווים חדשים'], ['d4', 'החדר של אבא', 'השעון שלי עומד על 5']];
@@ -22,8 +22,8 @@ const SHOTS = `<h2>התמונות שצילמתי הבוקר</h2><div class="shot
 
 export function makeChapter4(G) {
   const { say, choose, card, sfx, W, S, man } = G, Z0 = G.RZ, E = S.eve ??= {}, D = S.day ??= {};
-  const P = G.P, T = () => W.tower, who = n => T()?.people[n] || W.home?.people[n], np = n => (W.room?.people[n]?.visible ? W.room.people[n] : null);
-  const maya = t => say('מאיה', t), noam = t => say('נועם', t, np('noam')), eli = t => say('אבא', t, np('eli')), guard = t => say('השומר', t, np('guard')), vman = t => say('הקול', t, np('vman')), lift = t => say('הקול, במעלית', t), gid = t => say('גדעון', t, man.visible ? man.p : null), tape = t => say('קלטת של אבא', t);
+  const P = G.P, T = () => W.tower, who = n => T()?.people[n] || W.home?.people[n], np = n => { const q = (W.room || W).people[n]; return q?.visible ? q : null; };
+  const maya = t => say('מאיה', t), noam = t => say('נועם', t, np('noam')), eli = t => say('אבא', t, np('eli')), guard = t => say('השומר', t, np('guard')), vman = t => say('הקול', t, np('vman')), lift = t => say('הקול, במעלית', t), gid = t => say('גדעון', t, man.visible ? man.p : null), tape = t => say('קלטת של אבא', t), horn = t => say('הקול, ברמקול', t), levi = t => say('מר לוי', t, np('levi')), ima = t => say('אמא', t, np('ima'));
   const clue = (k, t) => { if (!S.clues.some(c => c[0] === k)) { S.clues.push([k, t]); G.badge(); sfx.clue(); G.toast('נוסף לתיק'); } G.save(); };
   const inT = () => W.room && W.room === W.tower, inH = () => W.room && W.room === W.home, X = () => G.P.x, Z = () => G.P.z - Z0;
   const found = () => DIFF.filter(d => E[d[0]]).length;
@@ -195,55 +195,52 @@ export function makeChapter4(G) {
   const TK = { r1: ['כתוב עליו: דורון, בוקר.'], r2: ['כתוב עליו: פקודות.'], r3: ['הוא עוד חם.'] };
   const take = k => async () => {
     const v = T().people.vman; if (v) v.visible = false; dk.ph = 'rest'; dk.t = 4; E.reels[k] = 1; reels[k].visible = false; sfx.clunk(); sfx.clue(); await maya(TK[k][0]); const n = got(); darkGoal(); if (n === 1) await whisper('זה שלי.'); if (n === 2) await whisper('את יודעת כמה זמן לקח לי להקליט את עצמי?'); if (n < 3) return;
-    dk.ph = 'x'; G.busy(true); dk.fl = .8; sfx.sting(); await G.wait(500); await whisper('קחו את הסלילים. לי יש חתימה אחת. מקורית.'); sfx.crash(); await noam('הוא עבר אותנו! הוא יצא!'); await G.fade(1); E.esc = 1; G.save(); splicePlace(); await G.fade(0); await splicePhone(); G.busy(false);
+    dk.ph = 'x'; G.busy(true); dk.fl = .8; sfx.sting(); await G.wait(500); await whisper('זה לא משנה כבר. אני יודע איפה לחפש.'); sfx.crash(); await noam('הוא עבר אותנו! הוא יצא!'); await G.fade(1); E.esc = 1; G.save(); await screens();
   };
 
-  // המשפט: גוזרים מהסלילים ומדביקים
-  const RL = [['הבוקר, לשומר', ['דורון,', 'הקפה', 'קר']], ['אתמול, למישהו בתחנה', ['תפתח', 'את העיתון', 'ותשתוק']], ['כל לילה, לעצמו', ['אני שומע', 'את כל', 'הדלתות', 'נטרקות']]], WANT = 'דורון, תפתח את כל הדלתות';
-  function splicePlace() { darkOff(); G.dimRoom(.42); put('eli', 45.2, 2.3, .5); put('noam', 49.3, 2.3, -.7); Object.assign(G.P, { x: 47.3, z: Z0 + 3.4, yaw: 0, pitch: -.12 }); G.goal('לחבר משפט בקול שלו, במיקרופון שליד המסכים'); }
-  async function splicePhone() {
-    sfx.phone(1); await G.wait(1100); await say('מר לוי, בטלפון', 'מאיה! יש דחפור ברחוב. עכשיו, בלילה. הם לא חיכו למחר.'); await maya('אבא, איך עוצרים את זה?'); await eli('המכתבים של השכנים יעכבו אותו עשר דקות. מה שעוצר אותו באמת זה החוזה המקורי. בלעדיו אין הריסה.');
-    await choose(['לשלוח למר לוי את המכתבים'], 1); sfx.msg(); await say('מר לוי, בטלפון', 'לנופף אני יודע. עשר דקות, ילדה.'); await noam('הדלת נעולה. כל הדלתות נעולות.'); await eli('רק דורון יכול לפתוח, מלמטה. והוא מציית לקול אחד בלבד.'); await maya('אז הקול יבקש. יפה.');
-  }
-  async function splice() {
-    let L = [], ok = false, play = false, tries = 0; const p = G.card(`<div class="splice"><h2>לחבר פקודה בקול שלו</h2><p>לגזור מילים מהסלילים, לפי הסדר, ולשדר לדורון שיפתח את הכול.</p>${RL.map(([t, w], i) => `<p class="q">${t}</p><div class="chips">${w.map(x => `<button data-w="${x}">${x}</button>`).join('')}</div>`).join('')}<div class="strip"></div><div class="two"><button class="go">לשדר</button><button class="un">למחוק מילה</button></div><p class="ans" aria-live="polite"></p></div>`), $c = document.getElementById('cbody'), strip = $c.querySelector('.strip'), ans = $c.querySelector('.ans');
-    const draw = () => { strip.innerHTML = L.map(w => `<b>${w}</b>`).join('') || '<span style="opacity:.55">הסרט ריק</span>'; }; draw();
-    $c.querySelectorAll('.chips button').forEach(b => b.onclick = () => { if (play) return; if (L.length >= 6) return sfx.bad(); L.push(b.dataset.w); sfx.paper(); G.speak('הקול, מהקלטת', b.dataset.w); draw(); }); $c.querySelector('.un').onclick = () => { if (!play) { L.pop(); sfx.tap(); draw(); } };
-    $c.querySelector('.go').onclick = async () => {
-      if (play || !L.length) return; play = true; ans.textContent = ''; const B = [...strip.children]; for (let i = 0; i < L.length; i++) { if (!strip.isConnected) return; B.forEach((b, k) => b.classList.toggle('now', k === i)); const sec = await G.speak('הקול, מהקלטת', L[i]); await G.wait(sec ? sec * 1000 + 40 : 480); } B.forEach(b => b.classList.remove('now')); if (!strip.isConnected) return; const s = L.join(' ');
-      if (s === WANT) { ok = true; sfx.good(); ans.textContent = 'דורון: "כל הדלתות, אדוני?"'; await G.wait(1300); if (strip.isConnected) document.getElementById('cclose').click(); return; }
-      tries++; sfx.bad(); const r = L[0] !== 'דורון,' ? 'מי זה? פה דורון.' : s.includes('העיתון') ? 'איזה עמוד, אדוני?' : s.includes('ותשתוק') ? 'אני שותק, אדוני.' : s.includes('הקפה') ? 'אני מחמם אותו מחדש, אדוני.' : s.includes('תפתח') && s.includes('הדלתות') ? 'לפתוח איזה דלתות, אדוני? לא שמעתי עד הסוף.' : 'לא הבנתי, אדוני.'; ans.textContent = `דורון: "${r}"`; G.speak('השומר, בקשר', r); play = false; if (tries === 3) ans.textContent += ' (קודם השם שלו, ואז מה לעשות.)';
-    };
-    await p; if (!ok) return; E.splice = tries; const doron = t => say('השומר, בקשר', t); await doron('כל הדלתות, אדוני? יש לזה נוהל. שישים שניות, וננעל בחזרה.'); await doron('ואדוני? אתה נשמע קצת קטוע הלילה.'); sfx.grind(); sfx.bell();
-    await eli('אני לא רץ כבר עשר שנים.'); await noam('אנחנו במעלית השירות. מאיה, הגג. לפי השלטים.'); await maya('אל תאחרו.'); E.esc = 2; G.save(); await G.fade(1); G.busy(true); await dash();
+  /* ---------- המסכים: עכשיו רואים מה הוא רוצה ---------- */
+  let tv = null;
+  async function screens() {
+    G.loadEnd().catch(() => { }); hide(); darkOff(); G.dimRoom(.3); if (!tv) { tv = document.createElement('div'); tv.style.cssText = 'position:fixed;inset:0;z-index:3;background:#060a09 url(./tex/cctv.webp) 20% 34%/max(100%,116vw) auto no-repeat;pointer-events:none;transition:opacity .25s'; document.body.append(tv); } tv.style.opacity = 1; tv.hidden = false;
+    put('eli', 46.15, 1.75, .9); put('noam', 48.5, 1.8, -.9); Object.assign(G.P, { x: 47.3, z: Z0 + 2.95, yaw: 0, pitch: -.12 }); await G.fade(0); sfx.clunk(); sfx.alarm(); const scr = t => say('הקול, מהמסך', t);
+    await G.wait(1700); await noam('זה הרחוב שלנו. עכשיו.'); await maya('ויש שם דחפור. מול הקיר של 13.'); await scr('עשר שנים שאלתי את אבא שלכם שאלה אחת. איפה שלוש עשרה.'); await scr('נגמרה לי הסבלנות. אני פשוט אפתח את הקיר.');
+    tv.style.opacity = 0; await eli('לא. לא את הקיר הזה.'); await maya('אבא, מה יש מאחוריו?'); await eli('לרדת. עכשיו!'); await noam('קחי את הסלילים. הוא לא מסוגל לראות אותם נשברים.'); await G.fade(1); tv.hidden = true; E.esc = 2; G.save(); await fight();
   }
 
-  // הריצה, ואז הגג. מגיעים לכאן כשהמשחק כבר עסוק
-  async function dash() { hide(); G.dimRoom(1); await G.lines(['שישים שניות. כל המגדל פתוח.']); const r = await G.nightRun(); Object.assign(E, { rhits: r.hits, rfalls: r.falls, left: r.left, cuts: r.cuts, esc: 3 }); G.save(); await top(); }
-  async function top() {
-    hide(); await G.lines(['הגג.']); const v = put('vman', 0, 0, 0), e = put('eli', 0, 0, 0), n = put('noam', 0, 0, 0); e.visible = n.visible = false; const N = await G.nightRoof(v, [e, n]); N.turnAway(2.6); await G.fade(0); await G.wait(1300); N.look(v);
-    await maya('היי!'); N.turnAway(0); await G.wait(700); await vman('ילדה אחת, על גג. מול מסוק.'); await vman('את יודעת כמה קולות יש לי?'); await maya('אחד. והוא רועד.'); N.near(); N.look(null); await G.wait(700);
-    await N.fight(); N.look(v); await vman('זה רק נייר!'); await maya('אז תן לי אותו.'); await N.fight(); N.look(v); await vman('בלעדיי אף אחד לא ישמע אתכם!'); await maya('זה כל הרעיון.'); await N.fight();
-    N.take(); N.stagger(); N.look(v); sfx.win?.(1); await vman('תגידי מחיר. כל מחיר.'); const c = await choose(['שהרוח תיקח אותו.', 'הבית לא למכירה.', '(לשתוק)']); E.top = c; N.look(null, 0, .06); await G.wait(500); N.papers(); await G.wait(2600); await maya('הנה החתימה שלך. תרדוף אחריה.'); N.takeoff(); await G.wait(1700); await G.wait(900); N.look(v); await G.wait(500); N.mouth(1); await G.wait(1700);
-    N.place(n, -1.75, -1.5, .8); N.place(e, 1.75, -1.6, -.8); N.look(n); await noam('הוא פותח את הפה. ולא יוצא כלום.'); N.look(e); await eli('הוא שכח איך זה, לדבר בלי המכונה.'); N.mouth(0); N.look(null, .3, -.02); await G.wait(500); sfx.phone(1); await G.wait(1100);
-    await say('מר לוי, בטלפון', 'מאיה? הוא כיבה את המנוע. הנהג שואל אם יש קפה.'); N.dozOff(); await G.wait(900); await maya('תגיד לו שיש. סבו פותח.'); await G.win('החוזה איננו', 'והדחפור נעצר'); await G.wait(900); N.look(e); await eli('בואו נלך הביתה.'); await G.fade(1); const r = await G.nightRoofEnd(); Object.assign(E, { fhits: r.hits, fell: r.fell }); await homeEnd();
+  /* ---------- הדחפור ---------- */
+  const at = (n, x, z, ry, y = 0) => { const p = W.people[n] ??= W.tower.people[n] ?? G.person(n, W); p.position.set(x, y, z); p.rotation.y = p.userData.home = ry; p.visible = true; return p; };
+  async function toStreet() { hide(); darkOff(); await G.loadEnd(); G.toStreet(); G.fin; }
+  async function fight() {
+    await G.lines(['הגפן. עשרה לחצות.', 'הדחפור הגיע לפניכם.']); await toStreet(); const F = G.fin; at('levi', -6.5, 1.35, 1.2, .16); at('noam', 5.7, 6.4, -2.4, .16); at('eli', 5.9, 4.6, -2.2, .16); F.driver = at('vman', 0, -20, 0); W.man.hide(); F.place(); F.lookAt(W.people.levi); G.P.yaw = .9; await G.fade(0);
+    await levi('מאיה! אמרתי לו לעצור, והוא לא עוצר! אין לו אפילו קסדה!'); F.lookAt(null); await G.wait(900); await horn('ערב טוב, הגפן. נא להתרחק מהקיר.'); await maya('זה הוא. הוא נוהג בזה.'); await noam('מאיה, הסלילים! הוא יבוא אלייך!'); await maya('היי! שכחת משהו!');
+    F.hud(1); await F.round(1); F.hud(0); await horn('זה שלי! זה אני, שם בפנים!'); await noam('הוא מסתובב!'); await Promise.all([F.drive(-.4, 14.5, Math.PI, 2600, 1), F.moveMe(0, -3.2, 2600)]); F.hud(1); await F.round(2); F.hud(0);
+    await horn('מספיק. שברת לי את הילדות ואת הצבא. אני כבר לא צריך להקליט.'); await eli('מאיה! הקיר!'); await maya('לא את הקיר שלי.'); F.hud(1); await F.ram(); Object.assign(E, { fhits: F.hits, esc: 3 }); S.s = 40; G.save(); await wall();
   }
 
-  /* ---------- 40: הבית האמיתי ---------- */
-  async function homeEnd() {
-    await G.lines(['הגפן 9. חצות.', 'שלושה זוגות נעליים ליד הדלת.']); await realHome(); await G.win('הרחוב ניצל', 'שלושה מכתבים, ורוח חזקה'); await G.fade(0); G.busy(false); G.goto(40);
-    await eli('הכול כמו שהשארתי. חוץ מכם.'); await eli('יש לי משהו להשלים. על הקיר, ליד החדר שלכם.');
+  /* ---------- 40: מה שמאחורי הקיר ---------- */
+  function yardPeople() { at('noam', -2.0, .75, -1.2); at('eli', -2.3, -2.3, -1.9); at('levi', -6.3, 2.6, 2.4, .16); at('vman', -.7, -7.4, 1.1); }
+  async function wall() {
+    const F = G.fin; yardPeople(); await G.wait(900); await say('נועם', 'יש שם אור.'); await maya('זה בית.'); await say('נועם', 'שלוש עשרה. הוא היה פה כל הזמן.'); F.lookAt(W.people.eli); await G.wait(700); await eli('מאיה. לא את הדלת הזאת.');
+    await maya('אבא. היית נעול במגדל עשר שנים.'); await eli('...'); await maya('אז מי השקה את העציץ?'); F.lookAt({ x: -20, y: 1.7, z: -.8 }); await F.flash([['mem1', 620], ['mem2', 520], ['mem3', 520], ['mem4', 900]]); await noam('אבא?'); await eli('...'); await G.wait(1500); free40();
   }
-  async function realHome() { const H = await G.loadHome(); await G.enterRoom(H, 'b', { at: { x: -.9, z: 2.6, yaw: -.15 }, lamps: HOME, hemi: .5, sky: 0xffdcb4, ex: 1.2, envx: -1, envz: -1 }); G.realHome(); H.solids = []; H.hinge('dadDoor', 1.2, -.075, 1.75, 0); H.parts.key.visible = H.parts.gift.visible = false; H.parts.drawer.position.set(0, 0, 0); G.night(0); hide(); put('eli', -.75, -.35, .3); put('noam', .75, .1, -.7); }
-  async function lines() {
-    G.busy(true); await eli('תעמדו ישר. בלי קצות אצבעות, נועם.'); await noam('אני בן עשרים ושתיים.'); await eli('בלי קצות אצבעות.'); sfx.paper(); await G.wait(700); G.newMarks(); sfx.good(); await G.wait(500);
-    await maya('ועכשיו אתה. לא היית פה אף פעם על הקיר.'); await eli('אני כבר לא גדל.'); const c = await choose(['כולנו, על הקיר. ביחד.', 'רק שתישאר מספיק קרוב לקיר.']); await eli(c ? 'לזה אני יכול להתחייב.' : 'אז תביאי שרפרף. סבו יסמן אותי.');
-    await say('סבו, מעבר לדלת', 'נו! הקפה מתקרר! ותגידו לאלי שהחשבון פתוח עשר שנים!'); if (D.trust === 0) await noam('ויש שם איש עם כובע שלא מעז לדפוק.'); else await maya('גדעון עומד בחוץ. מתחת לחלון. מתוך הרגל.'); await eli('תגידי לו להיכנס. הוא שמר מספיק.');
-    await G.wait(300); await maya('אתה יודע שאין לנו אף תמונה של שלושתנו ביחד?'); await eli('יש אחת. לקחתי אותה איתי. סליחה.'); sfx.paper(); await card('<div class="photo"><img src="./tex/family.webp" alt="אבא, נועם ומאיה צוחקים על הספה בסלון, לפני עשר שנים">הסלון, יום שישי. נועם סיפר בדיחה.</div>', 'לתלות על הקיר'); await noam('אני זוכר את הבדיחה.'); await maya('היא לא הייתה מצחיקה.'); await noam('נכון.');
-    await G.win('הביתה', 'כולם על הקיר'); await G.fade(1); await G.lines(['הרחוב לא נהרס.', 'בקיר שבין 11 ל־15 יש עכשיו דלת, ועליה מספר.', 'ובלילות, כשהכול שקט, אף אחד לא מקשיב.', 'זה חלק מהכיף.']); finish();
+  function free40() { G.fin.free(); G.busy(false); G.goal(GOALS4[40]); G.save(); }
+  let going = 0;
+  async function door13() {
+    if (going) return; going = 1; G.busy(true); G.goal(''); const F = G.fin; F.hold(-17.7, -.8, { x: -20, y: 1.6, z: -.8 }); await G.wait(700); await maya('(עוד לא דפקתי.)'); const p = at('ima', -20.75, -.8, HP, .18); p.userData.smile = .25; F.can.visible = true; await F.openDoor(1900); await G.wait(500); await say('...', 'גדלתם.', p); await say('...', 'אמרתי לו שלא יספר לכם עליי.', p); await G.wait(500); await maya('...אמא?');
+    await G.fade(1); sfx.sting(); await G.lines(['אמא.']); at('noam', -19.45, .55, -.6, .165); at('eli', -19.4, -2.15, .7, .165); W.people.ima.userData.smile = .7; F.hold(-17.7, -.8, { x: -20.6, y: 1.65, z: -.8 }); await G.fade(0); sfx.home();
+    await noam('היינו בהלוויה שלך.'); await ima('הארון היה ריק. הייתי חייבת.'); await ima('המכונה שמקשיבה לכל העיר. אני בניתי אותה. הוא רצה שאבנה עוד מאה.'); await ima('אז מתתי. ואבא שלכם נתן שייקחו אותו במקומי, כדי שיפסיקו לחפש.'); await eli('עשר שנים הוא שאל אותי איפה שלוש עשרה. ועשר שנים שתקתי.');
+    const c = await choose(['היית פה? כל הזמן? מעבר לקיר?', 'למה לא דפקת?', '(לחבק אותה)']); if (c === 0) await ima('שמעתי כל ארוחת ערב. כל ריב. ידעתי מתי נועם שכח לאכול.'); if (c === 1) await ima('כל לילה שמתי יד על הקיר. מהצד השני.'); if (c === 2) { E.hug13 = 1; await ima('את בדיוק בגובה שדמיינתי.'); }
+    await ima('כשיצאתם, נכנסתי. להשקות. למתוח לנועם את השעון. ולהחזיר את המפתח למקום.'); await noam('...השעון שלי.');
+    await maya('תמיד חסרה לנו תמונה של כולנו. תמיד מישהו היה צריך לצלם.'); await ima('אני צילמתי.'); sfx.paper(); await card('<div class="photo"><img src="./tex/family.webp" alt="אבא, נועם ומאיה צוחקים על הספה בסלון, לפני שנים">הסלון, יום שישי. צילמה: אמא.</div>', 'לתלות על הקיר'); await noam('אני זוכר את הבדיחה.'); await maya('היא לא הייתה מצחיקה.'); await ima('היא הייתה נוראית. בגלל זה צחקתי.');
+    await G.fade(1); await last(); }
+  async function last() {
+    const F = G.fin; await G.lines(['ובחוץ, בגשם, מישהו עוד עומד ליד הדחפור.']); for (const n of ['noam', 'eli', 'ima']) if (W.people[n]) W.people[n].visible = false; const v = at('vman', -1.6, -5.2, .3); F.hold(-2.0, -2.6, v); G.P.yaw = Math.PI * 1.98; await G.fade(0); F.mouth = 1; await G.wait(1500); await maya('הוא פותח את הפה, ולא יוצא כלום. הסליל השלישי עוד אצלי.');
+    const c = await choose(['לתת לו אותו', 'לשבור אותו', 'לשמור אותו אצלי']); E.reel = c; if (c === 0) { sfx.clunk(); await maya('קח. זה כל מה שנשאר ממך. תשמור עליו.'); } if (c === 1) { sfx.crash(); await maya('עכשיו יש שקט.'); } if (c === 2) await maya('אם תחזור לרחוב הזה, אני אפעיל אותו. וכולם ישמעו אותך.'); F.mouth = 0;
+    await G.win('הגפן 13', 'מצאתם את הבית'); await G.fade(1); A40(); await G.lines(['הגפן 9. חצות.', 'ארבעה זוגות נעליים ליד הדלת.', 'והעציץ קיבל מים. הפעם כולם ראו מי השקה.']); finish();
   }
+  const A40 = () => { sfx.home(); }, HP = Math.PI / 2;
   function finish() {
-    const A = [[true, 'מצאת את אבא', 'מאחורי הבגדים'], [!E.wrong, 'הדלת הנכונה, בפעם הראשונה', E.wrong ? 'הקול הצליח לבלבל אתכם פעם' : 'הקשבת למה שכתוב בבית'], [!E.spoke, 'לא ענית לו אפילו פעם אחת', E.spoke ? 'הוא הוציא ממך תשובה או שתיים' : 'שתיקה מושלמת'], [!!E.mute, 'גילית מוקדם שהוא מפחד משקט', E.mute ? 'כבר לפני הסוף' : 'אפשר לשתוק לו כבר במעלית'], [!!E.w2, 'השעון שלך', 'חמש בדיוק'], [!E.rfalls, 'הגעת לגג לפני שהדלתות ננעלו', E.rfalls ? 'דורון פתח לך שוב' : `נשארו לך ${E.left || 0} שניות${E.cuts ? (E.cuts > 1 ? ', דרך שני הקיצורים' : ', דרך הקיצור') : ''}`], [!E.fell, 'חטפת לו את התיק בלי ליפול', E.fell ? 'נפלת, וקמת' : 'שלוש פעמים, והוא לא נגע'], [!!E.brake, 'בלמת את המעלית בלי לפספס', E.brake ? 'שלוש מתוך שלוש' : 'היא נעצרה, וזה מה שחשוב'], [!!D.kid, 'הציורים מהגן', D.kid ? 'הוא שמר את כולם' : 'במגירה השלישית, בחלק 2']], n = A.filter(q => q[0]).length;
+    const A = [[true, 'מצאת את אבא', 'מאחורי הבגדים'], [!E.wrong, 'הדלת הנכונה, בפעם הראשונה', E.wrong ? 'הקול הצליח לבלבל אתכם פעם' : 'הקשבת למה שכתוב בבית'], [!E.spoke, 'לא ענית לו אפילו פעם אחת', E.spoke ? 'הוא הוציא ממך תשובה או שתיים' : 'שתיקה מושלמת'], [!!E.mute, 'גילית מוקדם שהוא מפחד משקט', E.mute ? 'כבר לפני הסוף' : 'אפשר לשתוק לו כבר במעלית'], [!!E.w2, 'השעון שלך', 'חמש בדיוק'], [!E.fhits, 'חמקת מהדחפור בלי להיפגע', E.fhits ? 'נפלת, וקמת' : 'שלוש הסתערויות, ואף שריטה'], [true, 'גילית מי השקה את העציץ', 'והבית של 13 נמצא'], [E.reel === 0, 'נתת לקול את הסליל האחרון', E.reel === 0 ? 'גם לו מגיע משהו לשמור' : E.reel === 1 ? 'שברת אותו. שקט' : 'הוא עוד אצלך, למקרה הצורך'], [!!E.brake, 'בלמת את המעלית בלי לפספס', E.brake ? 'שלוש מתוך שלוש' : 'היא נעצרה, וזה מה שחשוב'], [!!D.kid, 'הציורים מהגן', D.kid ? 'הוא שמר את כולם' : 'במגירה השלישית, בחלק 2']], n = A.filter(q => q[0]).length;
     G.end('סוף. תודה ששיחקת בהכתובת.', { rank: n >= 9 ? 'שומרת הבית' : n >= 5 ? 'הבת של אלי' : 'מצאת את הדרך הביתה', items: A });
   }
 
@@ -267,8 +264,8 @@ export function makeChapter4(G) {
     pt(() => inT() && S.s === 36, 30, 1.5, .4, 2.3, 'לשאול את שניהם', ask), pt(() => inT() && S.s === 36, 29.25, 1.1, 0, 1.7, 'הדלת השמאלית', pickDoor(false)), pt(() => inT() && S.s === 36, 30.75, 1.1, 0, 1.7, 'הדלת הימנית', pickDoor(true)),
     pt(() => inT() && S.s === 38 && X() > 38, 49, 1.35, 5.1, 2.3, 'המתג', lever), pt(() => inT() && S.s === 38 && (E.sil || 0) >= 4, 46.6, 1.6, 4.6, 2, 'לדבר עם אבא', async () => eli('המתג. עכשיו.')),
     pt(() => inT() && S.s === 38 && X() > 38, 42.6, 1.4, 4.8, 1.6, 'הקווים על העמוד', one('גם הוא ספר לילות. בצד השני של העיר, מישהו ספר בדיוק אותו דבר.')), pt(() => inT() && S.s === 38 && X() > 38, 47.3, 1.1, 1.0, 1.9, 'המסכים', one('הרחוב שלנו. הדלת שלנו. החלון שלי.')),
-    ...REEL.map(([k, x, y, z]) => pt(() => inT() && !!dk && S.s === 39 && !E.reels[k], x, y, z, 2.1, 'לקחת את הסליל', take(k))), pt(() => inT() && !dk && S.s === 39 && E.esc === 1, 47.3, 1.0, 1.0, 2.6, 'לחבר את הסלילים', splice),
-    pt(() => inH() && S.s === 40, -.2, 1.62, -.94, 2.3, 'קווי הגובה', lines),
+    ...REEL.map(([k, x, y, z]) => pt(() => inT() && !!dk && S.s === 39 && !E.reels[k], x, y, z, 2.1, 'לקחת את הסליל', take(k))),
+    { p: [-20.1, 1.5, -.8], r: 3.6, l: 'לדפוק בדלת', on: () => S.s === 40 && W.mode === 'street' && !going, do: door13 },
   ];
   const hints = {
     30: D.trust === 0 ? ['לדבר עם השומר. גדעון איתך.'] : ['שומרים לא אוהבים אחריות. אז לתת לו קצת.', 'לבקש ממנו לחתום.'],
@@ -276,9 +273,10 @@ export function makeChapter4(G) {
     32: ['לקרוא למעלית, להיכנס, ולגשת ללוח הכפתורים.', 'אין כפתור ל־60. אבל יש חץ שיורד קומה אחת.', 'ללחוץ 61, ואז חץ למטה.'], 33: E.met ? ['הדלת האדומה בקצה. המפתח של הבית אצלך.'] : ['נועם בקצה המסדרון, ליד הדלת האדומה.'], 34: ['הרדיו של אבא, ליד הטלוויזיה בסלון.'],
     get 35() { return found() === 4 ? ['הארון בחדר של אבא. ארבע ספרות, לפי הסדר של החדרים.', '4 תמונות, השעה 7, 2 קווים חדשים, השעה 5.'] : ['בתיק יש תמונות מהבית האמיתי. להשוות חדר חדר.', [E.d1 ? '' : 'בסלון: לספור תמונות.', E.d2 ? '' : 'במטבח: להסתכל למעלה, על הקיר.', E.d3 ? '' : 'ליד החדר שלנו: קווי הגובה.', E.d4 ? '' : 'אצל אבא: המגירה השנייה.'].filter(Boolean).join(' ')]; },
     36: ['מה שהיה בקלטות, הקול כבר יודע. צריך לשאול משהו שהיה רק בבית.', 'מה היה כתוב מעל קווי הגובה? מילה במילה.', 'מי שאמר "מי שהגיע לפה, שיחזיר את המפתח" הוא אבא. הדלת הימנית.'], 37: ['לדבר עם אבא.'],
-    get 38() { return (E.sil || 0) < 4 ? ['הוא חי מתשובות.', 'בכל פעם לבחור לשתוק.'] : ['המתג על העמוד, ליד המכונות.']; }, get 39() { return !E.esc ? ['הפנס מחזיק אותו רחוק. האדום בקצה המסך אומר מאיזה צד הוא בא.', 'הסלילים: על השולחן הנמוך, ליד המסכים, ובמכונה.'] : ['קודם השם של השומר, ואז מה לעשות.', 'דורון, תפתח, את כל, הדלתות.']; }, 40: ['הקיר ליד הדלת של חדר הילדים.'],
+    get 38() { return (E.sil || 0) < 4 ? ['הוא חי מתשובות.', 'בכל פעם לבחור לשתוק.'] : ['המתג על העמוד, ליד המכונות.']; }, get 39() { return !E.esc ? ['הפנס מחזיק אותו רחוק. האדום בקצה המסך אומר מאיזה צד הוא בא.', 'הסלילים: על השולחן הנמוך, ליד המסכים, ובמכונה.'] : ['לחכות עד שהוא קרוב, ורק אז לזוז הצידה.'];  }, 40: ['דרך הפרצה בקיר, עד הסוף. יש שם אור.'],
   };
-  function tick(dt) { if (dk && inT()) darkTick(dt); if (W.room && man.visible) man.update(dt, G.cam, false); }
+  let mt = 0;
+  function tick(dt) { if (dk && inT()) darkTick(dt); if (W.mode === 'street') { G.fin.tick(dt); const v = W.people.vman; if (v?.visible && G.fin.mouth) { mt += dt; for (const f of v.userData.faces) { const i = f.morphTargetDictionary?.viseme_aa; if (i !== undefined) f.morphTargetInfluences[i] = .5 * Math.max(0, Math.sin(mt * 5)); } } if (S.s === 40 && !going && G.P.x < -17.4 && G.isFree()) door13(); } if (W.room && man.visible) man.update(dt, G.cam, false); }
   // חזרה למשחק שמור
   async function resume() {
     const s = S.s; if (s <= 32) { E.lift = 0; await tower({ x: .3, z: 5.4, yaw: .12 }, MAIL); put('guard', 2.75, 2.35, .3); if (D.trust === 0) { man.floor = 0; man.show(-1.5, Z0 + 4.0, .4, 'Idle', 0); } if (s === 32) T().parts.parcel.visible = false; G.goal(GOALS4[s]); }
@@ -286,8 +284,8 @@ export function makeChapter4(G) {
     else if (s <= 35) { E.open = 0; await fake({ x: -.55, z: 3.1, yaw: .25 }); put('noam', -1.45, .75, .5); E.tape ? diffGoal() : G.goal(GOALS4[34]); }
     else if (s === 36) { await tower({ x: 30, z: 2.7, yaw: 0 }, DOORS, { hemi: .4, sky: 0xffd9b0 }); put('noam', 31.05, 2.6, -2.7); G.goal(GOALS4[36]); }
     else if (s <= 38) { await deepIn({ x: 46.2, z: 6.9, yaw: 0 }); put('vman', 45.95, 7.9, Math.PI); S.s = 38; if ((E.sil || 0) < 4) { G.goal('הוא רוצה תשובות. לא לתת לו אף אחת'); setTimeout(() => silence(), 2500); } else G.goal('להוריד את המתג, על העמוד'); }
-    else if (s === 39) { E.reels ??= {}; if (!E.esc) { await deepIn({ x: 46.2, z: 6.4, yaw: 0 }); darkOn(); G.torch(TORCH); darkGoal(); } else if (E.esc === 1) { await deepIn({ x: 47.3, z: 3.4, yaw: 0 }); splicePlace(); } else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); G.busy(true); await (E.esc === 2 ? dash() : top()); } }
-    else { await realHome(); G.goal(GOALS4[40]); }
+    else if (s === 39) { E.reels ??= {}; if (!E.esc) { await deepIn({ x: 46.2, z: 6.4, yaw: 0 }); darkOn(); G.torch(TORCH); darkGoal(); } else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); G.busy(true); await (E.esc === 1 ? screens() : fight()); } }
+    else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); await toStreet(); G.fin.place13(); yardPeople(); G.busy(true); free40(); }
   }
   return { points, hints, arrive, tick, resume, target: () => null, SHOTS };
 }

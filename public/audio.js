@@ -50,6 +50,7 @@ const ramp = (n, v, t = 1) => n && n.gain.setTargetAtTime(v, ctx.currentTime, t 
 export const buzz = () => { };
 export const lift = v => ramp(liftG, v * 0.35, 1);
 let windG = null; export const wind = v => { if (!ctx) return; if (!windG) { if (!v) return; windG = g(0); const a = filt('bandpass', 340, windG, .8), l = osc('sine', .13, g(150, a.frequency)); loop(a); } ramp(windG, v * .3, 1.5); };
+let engG = null, engF, engA, engL; export const dozer = (v, r = .3) => { if (!ctx) return; if (!engG) { if (!v) return; engG = g(0); engF = filt('lowpass', 320, engG, 1.2); engA = ctx.createGain(); engA.gain.value = .6; engA.connect(engF); engL = [['sawtooth', 27], ['square', 40.5], ['sawtooth', 54.6]].map(([k, f]) => { const o = ctx.createOscillator(); o.type = k; o.frequency.value = f; o.connect(engA); o.start(); return [o, f]; }); const n = filt('bandpass', 180, engA, .6); loop(n); const l = ctx.createOscillator(), d = ctx.createGain(); l.type = 'square'; l.frequency.value = 13; d.gain.value = .32; l.connect(d); d.connect(engA.gain); l.start(); engL.push([l, 13]); } const t = ctx.currentTime; engG.gain.setTargetAtTime(v * .34, t, v ? .12 : .25); for (const [o, f] of engL) o.frequency.setTargetAtTime(f * (.8 + r * 1.1), t, .2); engF.frequency.setTargetAtTime(220 + r * 620, t, .2); };
 export const under = () => { ramp(underG, .015, 3); rainOn = 0; };
 export const day = () => { rainOn = 0; ramp(underG, 0, .5); const t = () => { if (ctx?.state === 'running' && Math.random() < .8) { const n = 2 + Math.floor(Math.random() * 4), f = 2600 + Math.random() * 1500; for (let i = 0; i < n; i++) ping(f * (1 + Math.random() * .16), .012, ctx.currentTime + i * .11, .09); } setTimeout(t, 1800 + Math.random() * 5200); }; t(); };
 export const indoors = v => { rainOn = v ? 0 : 1; };
@@ -95,6 +96,7 @@ export const sfx = new Proxy({
   horn() { const t = ctx.currentTime; for (const f of [392, 494]) { ping(f, .07, t, .34, 'sawtooth'); ping(f, .07, t + .4, .6, 'sawtooth'); } },
   screech() { burst('bandpass', 2300, .3, .55, 9); burst('bandpass', 1500, .22, .6, 7); },
   phone(v) { const t = ctx.currentTime; for (let k = 0; k < 16; k++) ping(k % 2 ? 1050 : 1320, .05 * v, t + k * .055, .06, 'triangle'); },
+  home() { const t = ctx.currentTime + .05; [[0, 76], [.42, 72], [.84, 69], [1.26, 72], [1.9, 74], [2.32, 71], [2.74, 67], [3.6, 69], [4.0, 72], [4.4, 76], [5.2, 81]].forEach(([d, m]) => { const f = 440 * 2 ** ((m - 69) / 12); ping(f, .075, t + d, 2.4, 'triangle'); ping(f * 2, .02, t + d, 1.4); }); [[0, 45], [1.9, 43], [3.6, 41], [5.2, 45]].forEach(([d, m]) => ping(440 * 2 ** ((m - 69) / 12), .09, t + d, 3.4, 'triangle')); },
   ring() { const t = ctx.currentTime; for (let k = 0; k < 10; k++) ping(k % 2 ? 1250 : 1560, .07, t + k * .06, .07, 'square'); },
 }, { get: (o, k) => (...a) => { if (ctx && ctx.state === 'running') try { o[k](...a); } catch { } } });
 

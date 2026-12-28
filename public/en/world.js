@@ -90,6 +90,8 @@ export function buildWorld(scene, low, A) {
   const pool = Array.from({ length: 8 }, () => { const l = new THREE.PointLight(0xffffff, 0, 20, 1.8); scene.add(l); return l; });
   const lamp = (i, col, k, d, x, y, z) => { const l = pool[i]; l.color.set(col); l.userData.k = l.intensity = k; l.distance = d; l.position.set(x, y, z); };
 
+  W.lamp = lamp; W.nightStreet = () => { for (const l of pool) l.visible = true; hemi.groundColor.set(0x2a2018); };
+
   
   const street = new THREE.Group(), b = new Batch(); scene.add(street); W.street = street;
   const metal = std(0x3b4046, .45, { metalness: .6 }), dark = std(0x17191c, .6), rust = std(0x5e4130, .9), wood = std(0xb09070, .7, { map: imgTex('wood_c', 1, 1), normalMap: imgTex('wood_n', 1) }), white = std(0xa9a596, .8), concrete = std(0x6a6863, .95), rubber = std(0x0e0e0f, .8), chrome = std(0xa7adb2, .2, { metalness: .9 });
@@ -152,7 +154,7 @@ export function buildWorld(scene, low, A) {
 
   
   const brickM = std(0xb8aaa0, .95, { map: imgTex('brk_c', 1, 1), normalMap: imgTex('brk_n', 1), normalScale: new THREE.Vector2(1.4, 1.4) });
-  brickM.userData.avg = .25; B.quad(wall(street, brickM, -11, 7, -.8, 4, 14, 1.6, 2), 0); const gap = solid(-13, -9, -1.7, .1); W.gap = gap;
+  brickM.userData.avg = .25; B.quad(W.back13 = wall(street, brickM, -11, 7, -.8, 4, 14, 1.6, 2), 0); W.openYard = () => { gap.x0 = gap.x1 = 99; for (const s of W.solids) if (s.x0 === -17) s.x0 = s.x1 = 99; W.yard = true; }; const gap = solid(-13, -9, -1.7, .1); W.gap = gap;
   const secret = new THREE.Group(); street.add(secret); W.secret = secret;
   B.quad(wall(secret, brickM, -8.97, 1.25, -.8, .12, 2.5, 1.3, 2), 0);
   b.box(metal, -8.98, 1.3, -.1, .1, 2.7, .1); b.box(metal, -8.98, 1.3, -1.5, .1, 2.7, .1); b.box(metal, -8.98, 2.6, -.8, .1, .1, 1.5);
@@ -195,7 +197,7 @@ export function buildWorld(scene, low, A) {
   function car(x, z, col, ry, y = 0, kind = 'susita') {
     const g = new THREE.Group(), m = kind === 'scooter' ? scooter() : kind === 'vvan' ? van() : kind === 'suv' ? suv() : kind === 'susita' ? susita(col, ['600-23', '512-77', '348-06'][susN++ % 3]) : cloneRig(A.g[kind].scene); m.updateMatrixWorld(true); let low = 0; const bx = new THREE.Box3().setFromObject(m); low = bx.min.y; m.position.set(-(bx.min.x + bx.max.x) / 2, -low, -(bx.min.z + bx.max.z) / 2); g.add(m);
     if (0) m.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !/glass/i.test(n.material.name); if (/paint/i.test(n.material.name)) { n.material = n.material.clone(); n.material.map = null; n.material.color.set(col); n.material.metalness = .35; n.material.roughness = .3; } n.material.envMapIntensity = 1.3; if (kind === 'scooter') { n.material = n.material.clone(); n.material.color.set(col); n.material.roughness = .36; n.material.envMapIntensity = 1; } });
-    const c = contact(kind === 'scooter' ? 1 : 2.7, kind === 'scooter' ? 2.2 : 5.4, .9); c.position.y = .02; g.add(c); g.position.set(x, y, z); g.rotation.y = ry; street.add(g); if (kind !== 'scooter') { const H2 = kind === 'vvan' ? 2.1 : 1.35; B.boxes.push([x, y + .55, z, 1.65, .62, 3.9, ry, col], [x, y + .6 + H2 / 2 - .2, z, 1.4, H2 - .7, kind === 'vvan' ? 3.8 : 1.9, ry, 0x14181c]); } return g;
+    const c = contact(kind === 'scooter' ? 1 : 2.7, kind === 'scooter' ? 2.2 : 5.4, .9); c.position.y = .02; g.add(c); g.position.set(x, y, z); g.rotation.y = ry; street.add(g); (W.cars ??= []).push(g); if (kind !== 'scooter') { const H2 = kind === 'vvan' ? 2.1 : 1.35; B.boxes.push([x, y + .55, z, 1.65, .62, 3.9, ry, col], [x, y + .6 + H2 / 2 - .2, z, 1.4, H2 - .7, kind === 'vvan' ? 3.8 : 1.9, ry, 0x14181c]); } return g;
   }
   car(-3.9, 6.5, 0xf4efe6, 0, 0, 'suv'); solid(-4.85, -2.95, 4.3, 8.7); car(-3.9, -10.5, 0x40525f, Math.PI, 0, 'vvan'); solid(-4.85, -2.95, -12.7, -8.3); car(3.95, -12, 0x9cc4cc, 0); solid(3, 4.9, -14.2, -9.8);
   car(3.95, -20.1, 0x2c4636, 0);

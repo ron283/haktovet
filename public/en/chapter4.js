@@ -10,8 +10,8 @@ export const GOALS4 = {
   36: "Work out which door Dad is behind",
   37: "Talk to Dad",
   38: "Pull the switch",
-  39: "Get the contract out of the Voice's hands",
-  40: "The height marks, on the wall",
+  39: "Stop the bulldozer",
+  40: "Walk to the door",
 };
 const DIFF = [['d1', "Living room", "Four pictures"], ['d2', "Kitchen", "The clock stopped at 7"], ['d3', "Our room", "Two new lines"], ['d4', "Dad's room", "My watch is set to 5"]];
 export const CODE4 = '4725';
@@ -20,8 +20,8 @@ const SHOTS = `<h2>The photos I took this morning</h2><div class="shots">${[['h1
 
 export function makeChapter4(G) {
   const { say, choose, card, sfx, W, S, man } = G, Z0 = G.RZ, E = S.eve ??= {}, D = S.day ??= {};
-  const P = G.P, T = () => W.tower, who = n => T()?.people[n] || W.home?.people[n], np = n => (W.room?.people[n]?.visible ? W.room.people[n] : null);
-  const maya = t => say("Maya", t), noam = t => say("Noam", t, np('noam')), eli = t => say("Dad", t, np('eli')), guard = t => say("The guard", t, np('guard')), vman = t => say("The Voice", t, np('vman')), lift = t => say("The Voice, in the elevator", t), gid = t => say("Gideon", t, man.visible ? man.p : null), tape = t => say("Dad's tape", t);
+  const P = G.P, T = () => W.tower, who = n => T()?.people[n] || W.home?.people[n], np = n => { const q = (W.room || W).people[n]; return q?.visible ? q : null; };
+  const maya = t => say("Maya", t), noam = t => say("Noam", t, np('noam')), eli = t => say("Dad", t, np('eli')), guard = t => say("The guard", t, np('guard')), vman = t => say("The Voice", t, np('vman')), lift = t => say("The Voice, in the elevator", t), gid = t => say("Gideon", t, man.visible ? man.p : null), tape = t => say("Dad's tape", t), horn = t => say("The Voice, over the loudspeaker", t), levi = t => say("Mr. Levi", t, np('levi')), ima = t => say("Mom", t, np('ima'));
   const clue = (k, t) => { if (!S.clues.some(c => c[0] === k)) { S.clues.push([k, t]); G.badge(); sfx.clue(); G.toast("Added to your bag"); } G.save(); };
   const inT = () => W.room && W.room === W.tower, inH = () => W.room && W.room === W.home, X = () => G.P.x, Z = () => G.P.z - Z0;
   const found = () => DIFF.filter(d => E[d[0]]).length;
@@ -193,53 +193,52 @@ export function makeChapter4(G) {
   const TK = { r1: ["It says: Doron, morning."], r2: ["It says: Commands."], r3: ["It's still warm."] };
   const take = k => async () => {
     const v = T().people.vman; if (v) v.visible = false; dk.ph = 'rest'; dk.t = 4; E.reels[k] = 1; reels[k].visible = false; sfx.clunk(); sfx.clue(); await maya(TK[k][0]); const n = got(); darkGoal(); if (n === 1) await whisper("That's mine."); if (n === 2) await whisper("Do you know how long it took me to record myself?"); if (n < 3) return;
-    dk.ph = 'x'; G.busy(true); dk.fl = .8; sfx.sting(); await G.wait(500); await whisper("Take the reels. I have one signature. The original."); sfx.crash(); await noam("He got past us! He's out!"); await G.fade(1); E.esc = 1; G.save(); splicePlace(); await G.fade(0); await splicePhone(); G.busy(false);
+    dk.ph = 'x'; G.busy(true); dk.fl = .8; sfx.sting(); await G.wait(500); await whisper("It doesn't matter anymore. I know where to look."); sfx.crash(); await noam("He got past us! He's out!"); await G.fade(1); E.esc = 1; G.save(); await screens();
   };
 
-  const RL = [["This morning, to the guard", ["Doron,", "the coffee", "is cold"]], ["Yesterday, to someone at the station", ["open", "the newspaper", "and be quiet"]], ["Every night, to himself", ["I hear", "all", "the doors", "slamming"]]], WANT = "Doron, open all the doors";
-  function splicePlace() { darkOff(); G.dimRoom(.42); put('eli', 45.2, 2.3, .5); put('noam', 49.3, 2.3, -.7); Object.assign(G.P, { x: 47.3, z: Z0 + 3.4, yaw: 0, pitch: -.12 }); G.goal("Build a sentence in his voice, at the microphone by the screens"); }
-  async function splicePhone() {
-    sfx.phone(1); await G.wait(1100); await say("Mr. Levi, on the phone", "Maya! There's a bulldozer on the street. Now, at night. They didn't wait for tomorrow."); await maya("Dad, how do we stop this?"); await eli("The neighbors' letters will hold it for ten minutes. What really stops it is the original contract. Without it there's no demolition.");
-    await choose(["Send Mr. Levi the letters"], 1); sfx.msg(); await say("Mr. Levi, on the phone", "Waving things around, that I can do. Ten minutes, kid."); await noam("The door is locked. All the doors are locked."); await eli("Only Doron can open them, from below. And he obeys only one voice."); await maya("Then the Voice will ask. Nicely.");
-  }
-  async function splice() {
-    let L = [], ok = false, play = false, tries = 0; const p = G.card(`<div class="splice"><h2>Build a command in his voice</h2><p>Cut words from the reels, put them in order, and play them to Doron so he opens everything.</p>${RL.map(([t, w], i) => `<p class="q">${t}</p><div class="chips">${w.map(x => `<button data-w="${x}">${x}</button>`).join('')}</div>`).join('')}<div class="strip"></div><div class="two"><button class="go">Play it</button><button class="un">Remove a word</button></div><p class="ans" aria-live="polite"></p></div>`), $c = document.getElementById('cbody'), strip = $c.querySelector('.strip'), ans = $c.querySelector('.ans');
-    const draw = () => { strip.innerHTML = L.map(w => `<b>${w}</b>`).join('') || "<span style=\"opacity:.55\">The tape is empty</span>"; }; draw();
-    $c.querySelectorAll('.chips button').forEach(b => b.onclick = () => { if (play) return; if (L.length >= 6) return sfx.bad(); L.push(b.dataset.w); sfx.paper(); G.speak("The Voice, from the tape", b.dataset.w); draw(); }); $c.querySelector('.un').onclick = () => { if (!play) { L.pop(); sfx.tap(); draw(); } };
-    $c.querySelector('.go').onclick = async () => {
-      if (play || !L.length) return; play = true; ans.textContent = ''; const B = [...strip.children]; for (let i = 0; i < L.length; i++) { if (!strip.isConnected) return; B.forEach((b, k) => b.classList.toggle('now', k === i)); const sec = await G.speak("The Voice, from the tape", L[i]); await G.wait(sec ? sec * 1000 + 40 : 480); } B.forEach(b => b.classList.remove('now')); if (!strip.isConnected) return; const s = L.join(' ');
-      if (s === WANT) { ok = true; sfx.good(); ans.textContent = "Doron: \"All the doors, sir?\""; await G.wait(1300); if (strip.isConnected) document.getElementById('cclose').click(); return; }
-      tries++; sfx.bad(); const r = L[0] !== "Doron," ? "Who's this? Doron here." : s.includes("newspaper") ? "Which page, sir?" : s.includes("and be quiet") ? "I'm being quiet, sir." : s.includes("the coffee") ? "I'm warming it up again, sir." : s.includes("open") && s.includes("the doors") ? "Open which doors, sir? I didn't catch the end." : "I didn't understand, sir."; ans.textContent = `Doron: "${r}"`; G.speak("The guard, on the radio", r); play = false; if (tries === 3) ans.textContent += " (First his name, then what to do.)";
-    };
-    await p; if (!ok) return; E.splice = tries; const doron = t => say("The guard, on the radio", t); await doron("All the doors, sir? There's a procedure for that. Sixty seconds, and they lock again."); await doron("And sir? You sound a little choppy tonight."); sfx.grind(); sfx.bell();
-    await eli("I haven't run in ten years."); await noam("We'll take the service elevator. Maya, the roof. Follow the signs."); await maya("Don't be late."); E.esc = 2; G.save(); await G.fade(1); G.busy(true); await dash();
-  }
-
-  async function dash() { hide(); G.dimRoom(1); await G.lines(["Sixty seconds. The whole tower is open."]); const r = await G.nightRun(); Object.assign(E, { rhits: r.hits, rfalls: r.falls, left: r.left, cuts: r.cuts, esc: 3 }); G.save(); await top(); }
-  async function top() {
-    hide(); await G.lines(["The roof."]); const v = put('vman', 0, 0, 0), e = put('eli', 0, 0, 0), n = put('noam', 0, 0, 0); e.visible = n.visible = false; const N = await G.nightRoof(v, [e, n]); N.turnAway(2.6); await G.fade(0); await G.wait(1300); N.look(v);
-    await maya("Hey!"); N.turnAway(0); await G.wait(700); await vman("One little girl, on a roof. Against a helicopter."); await vman("Do you know how many voices I have?"); await maya("One. And it's shaking."); N.near(); N.look(null); await G.wait(700);
-    await N.fight(); N.look(v); await vman("It's only paper!"); await maya("Then give it to me."); await N.fight(); N.look(v); await vman("Without me nobody will hear you!"); await maya("That's the whole idea."); await N.fight();
-    N.take(); N.stagger(); N.look(v); sfx.win?.(1); await vman("Name a price. Any price."); const c = await choose(["Let the wind have it.", "Home is not for sale.", "(say nothing)"]); E.top = c; N.look(null, 0, .06); await G.wait(500); N.papers(); await G.wait(2600); await maya("There goes your signature. Go chase it."); N.takeoff(); await G.wait(1700); await G.wait(900); N.look(v); await G.wait(500); N.mouth(1); await G.wait(1700);
-    N.place(n, -1.75, -1.5, .8); N.place(e, 1.75, -1.6, -.8); N.look(n); await noam("He's opening his mouth. And nothing comes out."); N.look(e); await eli("He forgot how to talk without the machine."); N.mouth(0); N.look(null, .3, -.02); await G.wait(500); sfx.phone(1); await G.wait(1100);
-    await say("Mr. Levi, on the phone", "Maya? He turned off the engine. The driver is asking if there's coffee."); N.dozOff(); await G.wait(900); await maya("Tell him there is. Sabo's opening up."); await G.win("The contract is gone", "And the bulldozer stopped"); await G.wait(900); N.look(e); await eli("Let's go home."); await G.fade(1); const r = await G.nightRoofEnd(); Object.assign(E, { fhits: r.hits, fell: r.fell }); await homeEnd();
+  
+  let tv = null;
+  async function screens() {
+    G.loadEnd().catch(() => { }); hide(); darkOff(); G.dimRoom(.3); if (!tv) { tv = document.createElement('div'); tv.style.cssText = 'position:fixed;inset:0;z-index:3;background:#060a09 url(./tex/cctv.webp) 20% 34%/max(100%,116vw) auto no-repeat;pointer-events:none;transition:opacity .25s'; document.body.append(tv); } tv.style.opacity = 1; tv.hidden = false;
+    put('eli', 46.15, 1.75, .9); put('noam', 48.5, 1.8, -.9); Object.assign(G.P, { x: 47.3, z: Z0 + 2.95, yaw: 0, pitch: -.12 }); await G.fade(0); sfx.clunk(); sfx.alarm(); const scr = t => say("The Voice, from the screen", t);
+    await G.wait(1700); await noam("That's our street. Right now."); await maya("And there's a bulldozer there. In front of the wall of 13."); await scr("For ten years I asked your father one question. Where is thirteen."); await scr("I'm out of patience. I'll just open the wall.");
+    tv.style.opacity = 0; await eli("No. Not that wall."); await maya("Dad, what's behind it?"); await eli("We go down. Now!"); await noam("Take the reels. He can't bear to see them break."); await G.fade(1); tv.hidden = true; E.esc = 2; G.save(); await fight();
   }
 
   
-  async function homeEnd() {
-    await G.lines(["9 Gefen Street. Midnight.", "Three pairs of shoes by the door."]); await realHome(); await G.win("The street is saved", "Three letters, and a strong wind"); await G.fade(0); G.busy(false); G.goto(40);
-    await eli("Everything's the way I left it. Except you two."); await eli("I have something to finish. On the wall, by your room.");
+  const at = (n, x, z, ry, y = 0) => { const p = W.people[n] ??= W.tower.people[n] ?? G.person(n, W); p.position.set(x, y, z); p.rotation.y = p.userData.home = ry; p.visible = true; return p; };
+  async function toStreet() { hide(); darkOff(); await G.loadEnd(); G.toStreet(); G.fin; }
+  async function fight() {
+    await G.lines(["Gefen Street. Ten to midnight.", "The bulldozer got there first."]); await toStreet(); const F = G.fin; at('levi', -6.5, 1.35, 1.2, .16); at('noam', 5.7, 6.4, -2.4, .16); at('eli', 5.9, 4.6, -2.2, .16); F.driver = at('vman', 0, -20, 0); W.man.hide(); F.place(); F.lookAt(W.people.levi); G.P.yaw = .9; await G.fade(0);
+    await levi("Maya! I told him to stop, and he won't stop! He isn't even wearing a helmet!"); F.lookAt(null); await G.wait(900); await horn("Good evening, Gefen Street. Please step away from the wall."); await maya("It's him. He's driving that thing."); await noam("Maya, the reels! He'll come to you!"); await maya("Hey! You forgot something!");
+    F.hud(1); await F.round(1); F.hud(0); await horn("That's mine! That's me in there!"); await noam("He's turning around!"); await Promise.all([F.drive(-.4, 14.5, Math.PI, 2600, 1), F.moveMe(0, -3.2, 2600)]); F.hud(1); await F.round(2); F.hud(0);
+    await horn("Enough. You broke my childhood, and my army years. I don't need recordings anymore."); await eli("Maya! The wall!"); await maya("Not my wall."); F.hud(1); await F.ram(); Object.assign(E, { fhits: F.hits, esc: 3 }); S.s = 40; G.save(); await wall();
   }
-  async function realHome() { const H = await G.loadHome(); await G.enterRoom(H, 'b', { at: { x: -.9, z: 2.6, yaw: -.15 }, lamps: HOME, hemi: .5, sky: 0xffdcb4, ex: 1.2, envx: -1, envz: -1 }); G.realHome(); H.solids = []; H.hinge('dadDoor', 1.2, -.075, 1.75, 0); H.parts.key.visible = H.parts.gift.visible = false; H.parts.drawer.position.set(0, 0, 0); G.night(0); hide(); put('eli', -.75, -.35, .3); put('noam', .75, .1, -.7); }
-  async function lines() {
-    G.busy(true); await eli("Stand up straight. No tiptoes, Noam."); await noam("I'm twenty two."); await eli("No tiptoes."); sfx.paper(); await G.wait(700); G.newMarks(); sfx.good(); await G.wait(500);
-    await maya("And now you. You were never on this wall."); await eli("I'm not growing anymore."); const c = await choose(["All of us, on the wall. Together.", "Just stay close enough to the wall."]); await eli(c ? "That I can promise." : "Then bring a stool. Sabo will mark me.");
-    await say("Sabo, behind the door", "Well? The coffee's getting cold! And tell Eli his tab has been open for ten years!"); if (D.trust === 0) await noam("And there's a man in a hat out there who doesn't dare to knock."); else await maya("Gideon is standing outside. Under the window. Out of habit."); await eli("Tell him to come in. He's kept watch long enough.");
-    await G.wait(300); await maya("You know we don't have a single picture of the three of us together?"); await eli("There is one. I took it with me. I'm sorry."); sfx.paper(); await card("<div class=\"photo\"><img src=\"./tex/family.webp\" alt=\"Dad, Noam and Maya laughing on the couch in the living room, ten years ago\">The living room, a Friday. Noam told a joke.</div>", "Hang it on the wall"); await noam("I remember that joke."); await maya("It wasn't funny."); await noam("True.");
-    await G.win("Home", "Everyone's on the wall"); await G.fade(1); await G.lines(["The street was not torn down.", "In the wall between 11 and 15 there is now a door, with a number on it.", "And at night, when everything is quiet, nobody is listening.", "That's the best part."]); finish();
+
+  
+  function yardPeople() { at('noam', -2.0, .75, -1.2); at('eli', -2.3, -2.3, -1.9); at('levi', -6.3, 2.6, 2.4, .16); at('vman', -.7, -7.4, 1.1); }
+  async function wall() {
+    const F = G.fin; yardPeople(); await G.wait(900); await say("Noam", "There's a light in there."); await maya("It's a house."); await say("Noam", "Thirteen. It was here the whole time."); F.lookAt(W.people.eli); await G.wait(700); await eli("Maya. Not that door.");
+    await maya("Dad. You were locked in a tower for ten years."); await eli('...'); await maya("So who watered the plant?"); F.lookAt({ x: -20, y: 1.7, z: -.8 }); await F.flash([['mem1', 620], ['mem2', 520], ['mem3', 520], ['mem4', 900]]); await noam("Dad?"); await eli('...'); await G.wait(1500); free40();
   }
+  function free40() { G.fin.free(); G.busy(false); G.goal(GOALS4[40]); G.save(); }
+  let going = 0;
+  async function door13() {
+    if (going) return; going = 1; G.busy(true); G.goal(''); const F = G.fin; F.hold(-17.7, -.8, { x: -20, y: 1.6, z: -.8 }); await G.wait(700); await maya("(I haven't knocked yet.)"); const p = at('ima', -20.75, -.8, HP, .18); p.userData.smile = .25; F.can.visible = true; await F.openDoor(1900); await G.wait(500); await say('...', "You've grown.", p); await say('...', "I told him not to tell you about me.", p); await G.wait(500); await maya("...Mom?");
+    await G.fade(1); sfx.sting(); await G.lines(["Mom."]); at('noam', -19.45, .55, -.6, .165); at('eli', -19.4, -2.15, .7, .165); W.people.ima.userData.smile = .7; F.hold(-17.7, -.8, { x: -20.6, y: 1.65, z: -.8 }); await G.fade(0); sfx.home();
+    await noam("We were at your funeral."); await ima("The coffin was empty. I had to."); await ima("The machine that listens to the whole city. I built it. He wanted me to build a hundred more."); await ima("So I died. And your father let them take him instead of me, so they would stop looking."); await eli("For ten years he asked me where thirteen was. And for ten years I said nothing.");
+    const c = await choose(["You were here? All this time? Behind the wall?", "Why didn't you knock?", "(hug her)"]); if (c === 0) await ima("I heard every dinner. Every fight. I knew when Noam forgot to eat."); if (c === 1) await ima("Every night I put my hand on the wall. From the other side."); if (c === 2) { E.hug13 = 1; await ima("You're exactly as tall as I imagined."); }
+    await ima("When you went out, I came in. To water the plant. To wind Noam's watch. And to put the key back."); await noam("...My watch.");
+    await maya("We never had a picture of all of us. Someone always had to take it."); await ima("I took it."); sfx.paper(); await card("<div class=\"photo\"><img src=\"./tex/family.webp\" alt=\"Dad, Noam and Maya laughing on the couch in the living room, years ago\">The living room, a Friday. Photo by: Mom.</div>", "Hang it on the wall"); await noam("I remember that joke."); await maya("It wasn't funny."); await ima("It was terrible. That's why I laughed.");
+    await G.fade(1); await last(); }
+  async function last() {
+    const F = G.fin; await G.lines(["And outside, in the rain, someone is still standing by the bulldozer."]); for (const n of ['noam', 'eli', 'ima']) if (W.people[n]) W.people[n].visible = false; const v = at('vman', -1.6, -5.2, .3); F.hold(-2.0, -2.6, v); G.P.yaw = Math.PI * 1.98; await G.fade(0); F.mouth = 1; await G.wait(1500); await maya("He's opening his mouth, and nothing comes out. I still have the third reel.");
+    const c = await choose(["Give it to him", "Break it", "Keep it with me"]); E.reel = c; if (c === 0) { sfx.clunk(); await maya("Here. This is all that's left of you. Take care of it."); } if (c === 1) { sfx.crash(); await maya("Now it's quiet."); } if (c === 2) await maya("If you ever come back to this street, I'll play it. And everyone will hear you."); F.mouth = 0;
+    await G.win("13 Gefen Street", "You found the house"); await G.fade(1); A40(); await G.lines(["9 Gefen Street. Midnight.", "Four pairs of shoes by the door.", "And the plant got watered. This time everyone saw who did it."]); finish();
+  }
+  const A40 = () => { sfx.home(); }, HP = Math.PI / 2;
   function finish() {
-    const A = [[true, "You found Dad", "Behind the clothes"], [!E.wrong, "The right door, first time", E.wrong ? "The Voice managed to fool you once" : "You listened to what's written at home"], [!E.spoke, "You didn't answer him even once", E.spoke ? "He got an answer or two out of you" : "Perfect silence"], [!!E.mute, "You found out early that he's afraid of silence", E.mute ? "Even before the end" : "You can stay silent with him in the elevator"], [!!E.w2, "Your watch", "Five exactly"], [!E.rfalls, "You reached the roof before the doors locked", E.rfalls ? "Doron opened them for you again" : `You had ${E.left || 0} seconds left${E.cuts ? (E.cuts > 1 ? ', through both shortcuts' : ', through the shortcut') : ''}`], [!E.fell, "You grabbed the case without falling", E.fell ? "You fell, and got up" : "Three times, and he never touched you"], [!!E.brake, "You stopped the elevator without missing", E.brake ? "Three out of three" : "It stopped, and that's what matters"], [!!D.kid, "The kindergarten drawings", D.kid ? "He kept them all" : "In the third drawer, in Part 2"]], n = A.filter(q => q[0]).length;
+    const A = [[true, "You found Dad", "Behind the clothes"], [!E.wrong, "The right door, first time", E.wrong ? "The Voice managed to fool you once" : "You listened to what's written at home"], [!E.spoke, "You didn't answer him even once", E.spoke ? "He got an answer or two out of you" : "Perfect silence"], [!!E.mute, "You found out early that he's afraid of silence", E.mute ? "Even before the end" : "You can stay silent with him in the elevator"], [!!E.w2, "Your watch", "Five exactly"], [!E.fhits, "You dodged the bulldozer without a scratch", E.fhits ? "You fell, and got up" : "Three charges, not one hit"], [true, "You found out who watered the plant", "And the house at 13 was found"], [E.reel === 0, "You gave the Voice his last reel", E.reel === 0 ? "Even he deserves something to keep" : E.reel === 1 ? "You broke it. Quiet" : "You still have it, just in case"], [!!E.brake, "You stopped the elevator without missing", E.brake ? "Three out of three" : "It stopped, and that's what matters"], [!!D.kid, "The kindergarten drawings", D.kid ? "He kept them all" : "In the third drawer, in Part 2"]], n = A.filter(q => q[0]).length;
     G.end("The end. Thank you for playing The Address.", { rank: n >= 9 ? "Keeper of the house" : n >= 5 ? "Eli's daughter" : "You found your way home", items: A });
   }
 
@@ -263,8 +262,8 @@ export function makeChapter4(G) {
     pt(() => inT() && S.s === 36, 30, 1.5, .4, 2.3, "Ask them both", ask), pt(() => inT() && S.s === 36, 29.25, 1.1, 0, 1.7, "The left door", pickDoor(false)), pt(() => inT() && S.s === 36, 30.75, 1.1, 0, 1.7, "The right door", pickDoor(true)),
     pt(() => inT() && S.s === 38 && X() > 38, 49, 1.35, 5.1, 2.3, "The switch", lever), pt(() => inT() && S.s === 38 && (E.sil || 0) >= 4, 46.6, 1.6, 4.6, 2, "Talk to Dad", async () => eli("The switch. Now.")),
     pt(() => inT() && S.s === 38 && X() > 38, 42.6, 1.4, 4.8, 1.6, "The marks on the pillar", one("He counted nights too. On the other side of the city, someone was counting exactly the same thing.")), pt(() => inT() && S.s === 38 && X() > 38, 47.3, 1.1, 1.0, 1.9, "The screens", one("Our street. Our door. My window.")),
-    ...REEL.map(([k, x, y, z]) => pt(() => inT() && !!dk && S.s === 39 && !E.reels[k], x, y, z, 2.1, "Take the reel", take(k))), pt(() => inT() && !dk && S.s === 39 && E.esc === 1, 47.3, 1.0, 1.0, 2.6, "Splice the reels", splice),
-    pt(() => inH() && S.s === 40, -.2, 1.62, -.94, 2.3, "The height marks", lines),
+    ...REEL.map(([k, x, y, z]) => pt(() => inT() && !!dk && S.s === 39 && !E.reels[k], x, y, z, 2.1, "Take the reel", take(k))),
+    { p: [-20.1, 1.5, -.8], r: 3.6, l: "Knock on the door", on: () => S.s === 40 && W.mode === 'street' && !going, do: door13 },
   ];
   const hints = {
     30: D.trust === 0 ? ["Talk to the guard. Gideon is with you."] : ["Guards don't like responsibility. So give him some.", "Ask him to sign."],
@@ -272,17 +271,18 @@ export function makeChapter4(G) {
     32: ["Call the elevator, get in, and go to the button panel.", "There's no button for 60. But there's an arrow that goes down one floor.", "Press 61, then the down arrow."], 33: E.met ? ["The red door at the end. You have the house key."] : ["Noam is at the end of the hallway, by the red door."], 34: ["Dad's radio, next to the TV in the living room."],
     get 35() { return found() === 4 ? ["The wardrobe in Dad's room. Four digits, in the order of the rooms.", "4 pictures, 7 o'clock, 2 new lines, 5 o'clock."] : ["Your bag has photos of the real house. Compare room by room.", [E.d1 ? '' : "Living room: count the pictures.", E.d2 ? '' : "Kitchen: look up, on the wall.", E.d3 ? '' : "Outside our room: the height marks.", E.d4 ? '' : "Dad's room: the second drawer."].filter(Boolean).join(' ')]; },
     36: ["The Voice already knows what was on the tapes. Ask about something that was only at home.", "What was written above the height marks? Word for word.", "The one who said \"Whoever reaches this, put the key back\" is Dad. The right door."], 37: ["Talk to Dad."],
-    get 38() { return (E.sil || 0) < 4 ? ["He lives on answers.", "Choose silence every time."] : ["The switch on the pillar, by the machines."]; }, get 39() { return !E.esc ? ["The light keeps him away. The red at the edge of the screen tells you which side he's coming from.", "The reels: on the low table, by the screens, and in the machine."] : ["First the guard's name, then what to do.", "Doron, open, all, the doors."]; }, 40: ["The wall by the door of the kids' room."],
+    get 38() { return (E.sil || 0) < 4 ? ["He lives on answers.", "Choose silence every time."] : ["The switch on the pillar, by the machines."]; }, get 39() { return !E.esc ? ["The light keeps him away. The red at the edge of the screen tells you which side he's coming from.", "The reels: on the low table, by the screens, and in the machine."] : ["Wait until he's close, and only then step aside."];  }, 40: ["Through the hole in the wall, all the way. There's a light."],
   };
-  function tick(dt) { if (dk && inT()) darkTick(dt); if (W.room && man.visible) man.update(dt, G.cam, false); }
+  let mt = 0;
+  function tick(dt) { if (dk && inT()) darkTick(dt); if (W.mode === 'street') { G.fin.tick(dt); const v = W.people.vman; if (v?.visible && G.fin.mouth) { mt += dt; for (const f of v.userData.faces) { const i = f.morphTargetDictionary?.viseme_aa; if (i !== undefined) f.morphTargetInfluences[i] = .5 * Math.max(0, Math.sin(mt * 5)); } } if (S.s === 40 && !going && G.P.x < -17.4 && G.isFree()) door13(); } if (W.room && man.visible) man.update(dt, G.cam, false); }
   async function resume() {
     const s = S.s; if (s <= 32) { E.lift = 0; await tower({ x: .3, z: 5.4, yaw: .12 }, MAIL); put('guard', 2.75, 2.35, .3); if (D.trust === 0) { man.floor = 0; man.show(-1.5, Z0 + 4.0, .4, 'Idle', 0); } if (s === 32) T().parts.parcel.visible = false; G.goal(GOALS4[s]); }
     else if (s === 33) { await tower({ x: 20, z: 11, yaw: 0 }, HALL, { hemi: .45 }); put('noam', 20.55, 1.75, 0); G.goal(E.met ? "Open the red door" : GOALS4[33]); }
     else if (s <= 35) { E.open = 0; await fake({ x: -.55, z: 3.1, yaw: .25 }); put('noam', -1.45, .75, .5); E.tape ? diffGoal() : G.goal(GOALS4[34]); }
     else if (s === 36) { await tower({ x: 30, z: 2.7, yaw: 0 }, DOORS, { hemi: .4, sky: 0xffd9b0 }); put('noam', 31.05, 2.6, -2.7); G.goal(GOALS4[36]); }
     else if (s <= 38) { await deepIn({ x: 46.2, z: 6.9, yaw: 0 }); put('vman', 45.95, 7.9, Math.PI); S.s = 38; if ((E.sil || 0) < 4) { G.goal("He wants answers. Don't give him any"); setTimeout(() => silence(), 2500); } else G.goal("Pull the switch, on the pillar"); }
-    else if (s === 39) { E.reels ??= {}; if (!E.esc) { await deepIn({ x: 46.2, z: 6.4, yaw: 0 }); darkOn(); G.torch(TORCH); darkGoal(); } else if (E.esc === 1) { await deepIn({ x: 47.3, z: 3.4, yaw: 0 }); splicePlace(); } else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); G.busy(true); await (E.esc === 2 ? dash() : top()); } }
-    else { await realHome(); G.goal(GOALS4[40]); }
+    else if (s === 39) { E.reels ??= {}; if (!E.esc) { await deepIn({ x: 46.2, z: 6.4, yaw: 0 }); darkOn(); G.torch(TORCH); darkGoal(); } else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); G.busy(true); await (E.esc === 1 ? screens() : fight()); } }
+    else { await tower({ x: 46, z: 6, yaw: 0 }, DEEP); await toStreet(); G.fin.place13(); yardPeople(); G.busy(true); free40(); }
   }
   return { points, hints, arrive, tick, resume, target: () => null, SHOTS };
 }

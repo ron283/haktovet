@@ -12,7 +12,7 @@ import { makeChapter2, GOALS2, CH2 } from './chapter2.js';
 import { makeChapter3, GOALS3, CH3 } from './chapter3.js';
 import { makeChapter4, GOALS4, CH4 } from './chapter4.js';
 import { makeRide } from './ride.js';
-import { makeNight } from './night.js';
+import { makeFinale } from './dozer.js';
 import { loadRoom, outside, RZ } from './room.js';
 import { makeSide, TAPES } from './side.js';
 import { LETTER, CODED, makeStory, GOALS, LAST } from './story.js';
@@ -213,11 +213,11 @@ const G = {
   // הלילה שהמגדל נפל: פנס, ריצה וגג
   speak: (w, x) => A.speak(w, x), breath: (p, v) => sfx.breath(p, v), torch(v) { if (W.tower) W.tower.u.l.value = v; },
   blackout(v) { const r = W.tower, seen = new Set(); r.u.k.value = v ? .035 : 1; r.root.traverse(o => { if (o.material?.name === 'shade' && !seen.has(o.material)) { seen.add(o.material); const c = o.material.userData.c ??= o.material.color.clone(); o.material.color.copy(c).multiplyScalar(v ? .03 : 1); } }); for (const p of Object.values(r.people)) p.traverse(o => { if (o.isMesh && 'envMapIntensity' in o.material) o.material.envMapIntensity = v ? .05 : .8; }); },
-  get nite() { return later.night ??= makeNight({ scene, IMG: assets.img, W, G, A, cam, $ }); },
-  async stage(on) { document.body.classList.toggle('stage', !!on); if (on) { ride = G.nite; W.setMode('ride'); if (W.tower) W.tower.root.visible = false; $('hud').hidden = true; bloom.strength = .34; bloom.threshold = 1; renderer.toneMappingExposure = 1.25; } else { cam.fov = innerWidth < innerHeight ? 78 : 62; cam.updateProjectionMatrix(); $('hud').hidden = false; } },
-  async nightRun() { await G.stage(1); const N = G.nite; await N.startRun(); renderer.compile(scene, cam); await G.fade(0); const r = await N.goRun(); await G.fade(1); N.endRun(); await G.stage(0); return r; },
-  async nightRoof(v, others) { await G.stage(1); const N = G.nite; N.startRoof(v, others); W.makeEnv(renderer, 300, 1.6, 899); renderer.compile(scene, cam); A.wind(1); return N; },
-  async nightRoofEnd() { const r = G.nite.endRoof(); A.wind(0); await G.stage(0); return r; },
+  get focus() { return focus; }, shake(v) { shake = Math.max(shake, v); },
+  get fin() { return later.fin ??= makeFinale({ scene, IMG: assets.img, W, G, A, cam, $, low: touch }); },
+  loadEnd: () => later.end ??= Promise.all(['levi', 'ima'].map(n => assets.g[n] ? 0 : model(n))).catch(e => { later.end = null; throw e; }),
+  // חזרה לרחוב בלילה, מתוך המגדל
+  toStreet() { if (W.room) W.room.root.visible = false; W.room = null; W.nightStreet(); W.setMode('street'); scene.fog.density = .015; W.free(W.tower.root); if (W.home) W.free(W.home.root); renderer.toneMappingExposure = 1.5; bloom.strength = .4; bloom.threshold = .95; grade.uniforms.day.value = 0; scene.environmentIntensity = 1; W.makeEnv(renderer, 0, 2.4, 4); A.indoors(0); P.gy = 0; renderer.shadowMap.needsUpdate = true; renderer.compile(scene, cam); },
   async part3(go) {
     if (go) window.RS?.ev('j3');
     G.hero = 'מאיה'; A.inPerson(1); $('bmaya').textContent = 'רמז'; ch3 = makeChapter4(G); later.rushHome = 1; await Promise.all([G.loadTower(), G.loadCast(), A.loadVoices('eve')]); $('cinep').classList.remove('on'); W.setMode('room'); W.free(W.street); W.free(W.deep); A.indoors(1); A.under(); A.echo(0); grade.uniforms.day.value = 1; W.man.hide(); scene.add(W.man.p); $('hud').hidden = false; playing = true; G.loadHome().catch(() => { }); if (go) return ch3.arrive(); await ch3.resume(); $('fade').style.opacity = 0;
@@ -365,7 +365,7 @@ function hit(x, z) {
   if (W.mode === 'room') return W.room.hit(x, z); const r = .32;
   if (W.mode === 'hall') { const lz = z - 300, gap = [-26.5, -43.5, -60.5].some(g => Math.abs(lz - g) < .62); if (lz > -10.6 || lz < -82.9) return true; const f = Object.values(W.folk).some(p => p !== W.folk.alma && p.visible && Math.hypot(p.position.x - x, p.position.z - z) < .75); return f || Math.abs(x) > (gap ? 8.3 : 5.55); }
   if (W.mode !== 'street') { const lz = z - 300; if (lz > -1.35) return Math.abs(x) > .75 || lz > .8 || (S.s < LAST && lz < -.75); return Math.abs(x) > 4.1 || lz < -6.75; }
-  for (const s of W.solids) if (x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) return true; return x < -8.7;
+  for (const s of W.solids) if (x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) return true; return W.yard ? x < -19.3 || x < -15.9 && (z < -4.6 || z > 3.0) : x < -8.7;
 }
 const F = new THREE.Vector3(), D = new THREE.Vector3(), clock = new THREE.Clock(); let time = 0, lastT = 0, spd = 3.6; const my0 = z => z < .5; // רצים קדימה או הצידה, לא אחורה
 
