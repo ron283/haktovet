@@ -1,0 +1,12 @@
+Characters and vehicles: MakeHuman data (CC0 1.0), built with ara3d (MIT).
+Walk animation data: mocap.cs.cmu.edu (funded by NSF EIA-0196217).
+3D models from the author's images: made with TripoSR (Tripo AI & Stability AI, MIT).
+Scanned textures and models: Poly Haven (CC0 1.0), polyhaven.com
+3D engine: three.js (MIT). Fonts: Karantina, Heebo (OFL).
+Voices: computer-generated speech, made with BlueTTS / BlueV3 by Maxim Melichov (MIT; voice decoder under BigScience OpenRAIL-M).
+Voice timbres derived from the LibriTTS-R corpus, Y. Koizumi et al. 2023 (CC BY 4.0). Hebrew pronunciation: RenikudPlus (Apache-2.0).
+Five character faces, the kiosk and the old photograph are based on AI-generated images supplied by the game's author.
+
+Rain recording: from the Moodist project (github.com/remvze/moodist), Pixabay Content License / CC0.
+
+Home and tower furniture: Fitout CC0 asset library (CC0 1.0), including Poly Haven scans. Interiors modelled and light-baked in Blender.
