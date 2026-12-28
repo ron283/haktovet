@@ -25,6 +25,8 @@ const save = () => { if (ended) return; try { localStorage.setItem(KEY, JSON.str
 
 /* ---------- רינדור ---------- */
 await Promise.race([Promise.all([document.fonts.load('700 40px Karantina', 'הכתובת'), document.fonts.load('400 40px Karantina', 'הכתובת')]), wait(3500)]).catch(() => { });
+// דפדפן בלי תלת־ממד: אומרים מיד מה לעשות, ולא נתקעים בטעינה
+{ const t = document.createElement('canvas').getContext('webgl2'); if (!t) { document.querySelector('#title p').textContent = 'הדפדפן הזה לא מציג תלת־ממד. כדאי להעתיק את הקישור ולפתוח אותו ב־Chrome או ב־Safari.'; const b = $('start'); b.textContent = 'להעתיק את הקישור'; b.disabled = false; b.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split(/[?#]/)[0]); b.textContent = 'הועתק'; } catch { b.textContent = location.host; } }; throw new Error('no webgl2'); } t.getExtension('WEBGL_lose_context')?.loseContext(); }
 // טעינת המודלים והטקסטורות, עם התקדמות אמיתית
 const SIZES = { sabo: 5.2, reef: 3.9, lean: 3, booth: .3, props: 4.7 }, got = {}, TOTAL = Object.values(SIZES).reduce((a, b) => a + b);
 const assets = { g: {}, img: {} }, gl = new GLTFLoader(), prog = () => { if (later.ready) return; $('start').textContent = `טוען ${Math.min(99, Math.round(Object.values(got).reduce((a, b) => a + b, 0) / TOTAL * 100))}%`; };
